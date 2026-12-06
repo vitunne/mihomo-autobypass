@@ -1,0 +1,26 @@
+# Add this snippet to your mihomo config (typically /opt/etc/mihomo/config.yaml)
+# Replace "PROXY" with the actual proxy group or proxy node name from your config.
+
+external-controller: 127.0.0.1:9090
+log-level: warning
+
+rule-providers:
+  autobypass:
+    type: file
+    behavior: domain
+    format: text
+    path: /opt/etc/mihomo/rule-sets/autobypass.list
+
+# Alternative HTTP mode (when running mihomo-autobypass on another host):
+#  autobypass:
+#    type: http
+#    behavior: domain
+#    format: text
+#    url: http://127.0.0.1:8099/provider/autobypass.list
+#    path: /opt/etc/mihomo/rule-sets/autobypass.list
+#    interval: 86400
+
+rules:
+  # The autobypass rule must appear ABOVE the final MATCH,DIRECT rule
+  - RULE-SET,autobypass,PROXY
+  - MATCH,DIRECT

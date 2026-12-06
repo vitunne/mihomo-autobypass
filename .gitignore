@@ -1,0 +1,19 @@
+# Build outputs & binaries
+dist/
+*.exe
+*.out
+coverage.out
+
+# Local runtime state & logs
+*.log
+*.tmp
+autobypass-state.json
+autobypass.list
+config.yaml
+
+# Editor / OS artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

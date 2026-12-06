@@ -1,0 +1,73 @@
+# mihomo-autobypass configuration for Keenetic routers (Entware + xkeen)
+# Copy to /opt/etc/mihomo-autobypass/config.yaml
+
+mihomo:
+  # external-controller address from your mihomo config.yaml
+  api_url: "http://127.0.0.1:9090"
+  # Set if mihomo external-controller has a secret (or pass via MIHOMO_SECRET env)
+  secret: ""
+  # Proxy group or node name used to verify reachability through proxy.
+  # "auto" selects PROXY / first Selector / URLTest / standalone proxy node.
+  proxy_group: "auto"
+  # rule-provider name configured in mihomo config.yaml
+  rule_provider: "autobypass"
+  # Close stuck DIRECT sockets immediately after adding a domain
+  close_stuck_connections: true
+
+detector:
+  poll_interval: "1500ms"
+  enable_log_stream: true
+  stall_threshold: "3500ms"
+  stall_max_bytes: 200
+  # Detect mid-stream 16KB TLS/HTTP DPI freezes
+  freeze_16kb_detect: true
+  burst_attempts: 3
+  burst_window: "12s"
+  monitored_ports:
+    - "80"
+    - "443"
+    - "8080"
+    - "8443"
+    - "2053"
+    - "2083"
+    - "2087"
+    - "2096"
+  cooldown_ttl: "10m"
+  direct_ok_ttl: "5m"
+
+prober:
+  direct_timeout: "4s"
+  proxy_timeout: "7s"
+  max_concurrent: 3
+  deep_http_check: true
+  test_url_scheme: "https"
+
+storage:
+  state_file: "/opt/etc/mihomo/autobypass-state.json"
+  rule_file: "/opt/etc/mihomo/rule-sets/autobypass.list"
+  # "text" (+.domain lines) or "yaml" (payload: ['+.domain'])
+  rule_format: "text"
+
+domain:
+  # true -> cdn.example.com collapses to +.example.com
+  collapse_to_root: true
+  ignored_suffixes:
+    - ".local"
+    - ".lan"
+    - ".home"
+    - ".arpa"
+    - ".internal"
+    - ".localhost"
+    - ".keenetic.net"
+    - ".keenetic.pro"
+    - ".keenetic.io"
+    - ".ndns.ru"
+    - "captive.apple.com"
+    - "connectivitycheck.gstatic.com"
+    - "msftconnecttest.com"
+
+web:
+  enabled: true
+  listen: "0.0.0.0:8099"
+  # Optional Bearer token protecting /api/* endpoints
+  auth_token: ""
