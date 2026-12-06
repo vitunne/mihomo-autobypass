@@ -19,11 +19,11 @@ build:
 	mkdir -p dist
 	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" -o dist/$(BINARY) $(PKG)
 
-# Build static binaries for Keenetic routers (Entware):
-# - mipsle (KN-1010, KN-1810, KN-1910, KN-1710, Speedster, Viva, Giga, Ultra on MT7621/MT7628)
-# - mips   (big-endian MIPS models, e.g. AR9344/QCA9558)
-# - arm64  (KN-1811 Hopper, KN-1012, KN-2710 Peak, Titan, and other ARM64 models)
-# - armv7  (32-bit ARMv7 models)
+# Сборка статических бинарников для роутеров Keenetic (Entware):
+# - mipsle (KN-1010, KN-1810, KN-1910, KN-1710, Speedster, Viva, Giga, Ultra на MT7621/MT7628)
+# - mips   (модели на big-endian MIPS, например AR9344/QCA9558)
+# - arm64  (KN-1811 Hopper, KN-1012, KN-2710 Peak, Titan и др. ARM64 модели)
+# - armv7  (32-битные ARMv7 модели)
 build-keenetic:
 	mkdir -p dist
 	CGO_ENABLED=0 GOOS=linux GOARCH=mipsle GOMIPS=softfloat go build -trimpath -ldflags="$(LDFLAGS)" -o dist/$(BINARY)-linux-mipsle $(PKG)

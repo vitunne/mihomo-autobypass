@@ -1,17 +1,17 @@
-# mihomo-autobypass configuration for Keenetic routers (Entware + xkeen)
-# Copy to /opt/etc/mihomo-autobypass/config.yaml
+# Конфигурация mihomo-autobypass для роутера Keenetic (Entware + xkeen)
+# Скопируйте в /opt/etc/mihomo-autobypass/config.yaml
 
 mihomo:
-  # external-controller address from your mihomo config.yaml
+  # Адрес external-controller из config.yaml вашего mihomo
   api_url: "http://127.0.0.1:9090"
-  # Set if mihomo external-controller has a secret (or pass via MIHOMO_SECRET env)
+  # Если в mihomo задан secret — укажите его здесь (или через переменную MIHOMO_SECRET)
   secret: ""
-  # Proxy group or node name used to verify reachability through proxy.
-  # "auto" selects PROXY / first Selector / URLTest / standalone proxy node.
+  # Имя proxy-группы или прокси-узла для проверки доступности через обход.
+  # "auto" автоматически выбирает PROXY / первый Selector / URLTest / одиночный прокси.
   proxy_group: "auto"
-  # rule-provider name configured in mihomo config.yaml
+  # Имя rule-provider в config.yaml mihomo
   rule_provider: "autobypass"
-  # Close stuck DIRECT sockets immediately after adding a domain
+  # Закрывать зависшие DIRECT-соединения сразу после добавления домена
   close_stuck_connections: true
 
 detector:
@@ -19,7 +19,7 @@ detector:
   enable_log_stream: true
   stall_threshold: "3500ms"
   stall_max_bytes: 200
-  # Detect mid-stream 16KB TLS/HTTP DPI freezes
+  # Отлов зависаний после 16 КБ TLS/HTTP (типичное поведение ТСПУ)
   freeze_16kb_detect: true
   burst_attempts: 3
   burst_window: "12s"
@@ -45,11 +45,11 @@ prober:
 storage:
   state_file: "/opt/etc/mihomo/autobypass-state.json"
   rule_file: "/opt/etc/mihomo/rule-sets/autobypass.list"
-  # "text" (+.domain lines) or "yaml" (payload: ['+.domain'])
+  # "text" (строки +.domain) или "yaml" (payload: ['+.domain'])
   rule_format: "text"
 
 domain:
-  # true -> cdn.example.com collapses to +.example.com
+  # true -> cdn.example.com автоматически сворачивается до +.example.com
   collapse_to_root: true
   ignored_suffixes:
     - ".local"
@@ -69,5 +69,5 @@ domain:
 web:
   enabled: true
   listen: "0.0.0.0:8099"
-  # Optional Bearer token protecting /api/* endpoints
+  # Опциональный Bearer-токен для защиты /api/*
   auth_token: ""

@@ -21,28 +21,28 @@ log() {
 }
 
 warn() {
-    printf '[autobypass-install] WARNING: %s\n' "$*" >&2
+    printf '[autobypass-install] ВНИМАНИЕ: %s\n' "$*" >&2
 }
 
 err() {
-    printf '[autobypass-install] ERROR: %s\n' "$*" >&2
+    printf '[autobypass-install] ОШИБКА: %s\n' "$*" >&2
     exit 1
 }
 
 usage() {
     cat <<EOF
-Usage: $0 [OPTIONS]
+Использование: $0 [ОПЦИИ]
 
-Install or upgrade mihomo-autobypass on a Keenetic router (Entware + xkeen).
+Установка или обновление mihomo-autobypass на роутере Keenetic (Entware + xkeen).
 
-Options:
-  --uninstall    Stop daemon and remove binary and init script (keeps config & state)
-  -h, --help     Show this help message and exit
+Опции:
+  --uninstall    Остановить демон и удалить бинарник с init-скриптом (конфиг и база сохраняются)
+  -h, --help     Показать эту справку и выйти
 
-Environment overrides:
-  REPO           GitHub repository (default: vitunne/mihomo-autobypass)
-  VERSION        Release tag or "latest" (default: latest)
-  ARCH           Force target arch: arm64, mipsle, mips, armv7, amd64
+Переменные окружения:
+  REPO           GitHub-репозиторий (по умолчанию: vitunne/mihomo-autobypass)
+  VERSION        Тег релиза или "latest" (по умолчанию: latest)
+  ARCH           Задать архитектуру вручную: arm64, mipsle, mips, armv7, amd64
 EOF
 }
 
@@ -54,7 +54,7 @@ fetch() {
     elif command -v wget >/dev/null 2>&1; then
         wget -qO "$dest" "$url"
     else
-        err "Neither curl nor wget is installed. Install curl first: opkg install curl"
+        err "Не найдены curl или wget. Установите curl: opkg install curl"
     fi
 }
 
@@ -101,7 +101,7 @@ detect_arch() {
             printf 'mipsle\n'
             ;;
         *)
-            err "Unsupported architecture: $machine (set ARCH=arm64|mipsle|mips|armv7|amd64 manually)"
+            err "Неподдерживаемая архитектура: $machine (задайте ARCH=arm64|mipsle|mips|armv7|amd64 вручную)"
             ;;
     esac
 }
@@ -112,22 +112,22 @@ verify_sha256() {
     bin_name="$3"
 
     if ! command -v sha256sum >/dev/null 2>&1; then
-        warn "sha256sum not found; skipping checksum verification"
+        warn "Утилита sha256sum не найдена; проверка контрольной суммы пропущена"
         return 0
     fi
 
     expected=$(awk -v name="$bin_name" '$2 == name || $2 == ("./" name) { print $1; exit }' "$sums_file")
     if [ -z "$expected" ]; then
-        warn "Checksum entry for $bin_name not found in SHA256SUMS; skipping"
+        warn "Запись для $bin_name не найдена в SHA256SUMS; проверка пропущена"
         return 0
     fi
 
     actual=$(sha256sum "$bin_file" | awk '{print $1}')
     if [ "$expected" != "$actual" ]; then
         rm -f "$bin_file"
-        err "SHA256 mismatch for $bin_name (expected $expected, got $actual)"
+        err "Несовпадение SHA256 для $bin_name (ожидалось $expected, получено $actual)"
     fi
-    log "SHA256 checksum verified ($bin_name)"
+    log "Контрольная сумма SHA256 подтверждена ($bin_name)"
 }
 
 detect_lan_ip() {
@@ -138,17 +138,17 @@ detect_lan_ip() {
             return 0
         fi
     fi
-    printf '<router-ip>\n'
+    printf '<IP-роутера>\n'
 }
 
 uninstall_service() {
     if [ -x "$INIT_SCRIPT" ]; then
-        log "Stopping daemon..."
+        log "Останавливаем сервис..."
         "$INIT_SCRIPT" stop || true
     fi
     rm -f "$BIN_PATH" "$INIT_SCRIPT" /opt/var/run/mihomo-autobypass.pid
-    log "Removed $BIN_PATH and $INIT_SCRIPT."
-    log "Preserved user config and state:"
+    log "Удалены $BIN_PATH и $INIT_SCRIPT."
+    log "Пользовательские файлы сохранены:"
     log "  - $CONF_FILE"
     log "  - $MIHOMO_DIR/autobypass-state.json"
     log "  - $RULE_FILE"
@@ -156,7 +156,7 @@ uninstall_service() {
 
 check_mihomo_config() {
     if [ ! -f "$MIHOMO_CONFIG" ]; then
-        warn "Mihomo config not found at $MIHOMO_CONFIG — configure rule-provider manually."
+        warn "Конфиг Mihomo не найден ($MIHOMO_CONFIG) — настройте rule-provider вручную."
         return 0
     fi
 
@@ -172,7 +172,7 @@ check_mihomo_config() {
         cat <<EOF
 
 ----------------------------------------------------------------------
-ACTION REQUIRED: Add the following to $MIHOMO_CONFIG:
+ТРЕБУЕТСЯ НАСТРОЙКА MIHOMO: добавьте в $MIHOMO_CONFIG:
 
 external-controller: 127.0.0.1:9090
 log-level: warning
@@ -185,16 +185,16 @@ rule-providers:
     path: ./rule-sets/autobypass.list
 
 rules:
-  # Place ABOVE the final MATCH,DIRECT rule (replace PROXY with your proxy/group name):
+  # Разместите ВЫШЕ финального MATCH,DIRECT (замените PROXY на имя вашей прокси/группы):
   - RULE-SET,autobypass,PROXY
   - MATCH,DIRECT
 
-Then validate and restart xkeen:
+После этого проверьте конфиг и перезапустите xkeen:
   mihomo -t -d $MIHOMO_DIR -f $MIHOMO_CONFIG && xkeen -restart
 ----------------------------------------------------------------------
 EOF
     else
-        log "Mihomo config ($MIHOMO_CONFIG) already references external-controller and autobypass."
+        log "Конфиг Mihomo ($MIHOMO_CONFIG) уже содержит external-controller и autobypass."
     fi
 }
 
@@ -210,7 +210,7 @@ main() {
                 exit 0
                 ;;
             *)
-                err "Unknown option: $1 (use --help)"
+                err "Неизвестный параметр: $1 (см. --help)"
                 ;;
         esac
         shift
@@ -222,13 +222,13 @@ main() {
     fi
 
     if [ ! -d /opt ]; then
-        err "/opt directory not found. This installer is intended for Entware on Keenetic."
+        err "Каталог /opt не найден. Скрипт предназначен для Entware на роутерах Keenetic."
     fi
 
     target_arch=$(detect_arch)
     case "$target_arch" in
         arm64|mipsle|mips|armv7|amd64) ;;
-        *) err "Invalid ARCH=$target_arch (expected: arm64, mipsle, mips, armv7, amd64)" ;;
+        *) err "Некорректная архитектура ARCH=$target_arch (ожидалось: arm64, mipsle, mips, armv7, amd64)" ;;
     esac
 
     if [ "$VERSION" = "latest" ]; then
@@ -242,29 +242,29 @@ main() {
     tmp_dir=$(mktemp -d /tmp/mihomo-autobypass-install.XXXXXX)
     trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 
-    log "Detected architecture: $target_arch (release: $VERSION)"
+    log "Определена архитектура: $target_arch (релиз: $VERSION)"
     mkdir -p /opt/bin "$CONF_DIR" "$RULE_DIR" /opt/etc/init.d "$LOG_DIR" "$RUN_DIR"
 
-    log "Downloading $bin_name..."
+    log "Скачиваем $bin_name..."
     fetch "${base_url}/${bin_name}" "${tmp_dir}/${bin_name}"
 
     if fetch "${base_url}/SHA256SUMS" "${tmp_dir}/SHA256SUMS" 2>/dev/null; then
         verify_sha256 "${tmp_dir}/SHA256SUMS" "${tmp_dir}/${bin_name}" "$bin_name"
     else
-        warn "Could not download SHA256SUMS; skipping checksum verification"
+        warn "Не удалось скачать SHA256SUMS; проверка контрольной суммы пропущена"
     fi
 
     if [ -x "$INIT_SCRIPT" ]; then
-        log "Stopping existing service before upgrade..."
+        log "Останавливаем текущую версию перед обновлением..."
         "$INIT_SCRIPT" stop || true
     fi
 
     mv "${tmp_dir}/${bin_name}" "${BIN_PATH}.tmp"
     chmod 755 "${BIN_PATH}.tmp"
     mv "${BIN_PATH}.tmp" "$BIN_PATH"
-    log "Installed binary: $BIN_PATH ($($BIN_PATH -version 2>/dev/null || echo ok))"
+    log "Установлен бинарник: $BIN_PATH ($($BIN_PATH -version 2>/dev/null || echo ok))"
 
-    log "Installing Entware init script: $INIT_SCRIPT"
+    log "Устанавливаем init-скрипт Entware: $INIT_SCRIPT"
     if ! fetch "${base_url}/S99mihomo-autobypass" "${tmp_dir}/S99mihomo-autobypass" 2>/dev/null; then
         fetch "${raw_base}/deploy/entware/S99mihomo-autobypass" "${tmp_dir}/S99mihomo-autobypass"
     fi
@@ -277,7 +277,7 @@ main() {
         if grep -q '^xkeen:' /etc/group 2>/dev/null || grep -q '^xkeen:' /opt/etc/group 2>/dev/null; then
             chown root:xkeen "$RULE_FILE" 2>/dev/null || true
         fi
-        log "Created rule file: $RULE_FILE"
+        log "Создан файл правил: $RULE_FILE"
     fi
 
     if [ ! -f "$CONF_FILE" ]; then
@@ -287,12 +287,12 @@ main() {
             "$BIN_PATH" -print-default-config > "$CONF_FILE"
         fi
         chmod 644 "$CONF_FILE"
-        log "Created config: $CONF_FILE"
+        log "Создан конфиг: $CONF_FILE"
     else
-        log "Keeping existing config: $CONF_FILE"
+        log "Сохранён существующий конфиг: $CONF_FILE"
     fi
 
-    log "Starting service..."
+    log "Запускаем сервис..."
     "$INIT_SCRIPT" start
     "$INIT_SCRIPT" status || true
 
@@ -301,12 +301,12 @@ main() {
     lan_ip=$(detect_lan_ip)
     cat <<EOF
 
-Installation complete!
-  Web UI:  http://${lan_ip}:8099
-  Config:  ${CONF_FILE}
-  Rules:   ${RULE_FILE}
-  Logs:    ${LOG_DIR}/mihomo-autobypass.log
-  Control: ${INIT_SCRIPT} {start|stop|restart|status}
+Установка завершена!
+  Web UI:     http://${lan_ip}:8099
+  Конфиг:     ${CONF_FILE}
+  Правила:    ${RULE_FILE}
+  Логи:       ${LOG_DIR}/mihomo-autobypass.log
+  Управление: ${INIT_SCRIPT} {start|stop|restart|status}
 EOF
 }
 

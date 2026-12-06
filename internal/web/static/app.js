@@ -6,12 +6,12 @@ const state = {
 };
 
 const eventLabels = {
-  added: { text: 'Added', cls: 'ev-added' },
+  added: { text: 'Добавлен', cls: 'ev-added' },
   direct_ok: { text: 'DIRECT OK', cls: 'ev-direct_ok' },
-  both_failed: { text: 'Unreachable', cls: 'ev-both_failed' },
-  ignored: { text: 'Ignored', cls: 'ev-ignored' },
-  removed: { text: 'Removed', cls: 'ev-removed' },
-  reload_err: { text: 'Reload Error', cls: 'ev-reload_err' },
+  both_failed: { text: 'Недоступен', cls: 'ev-both_failed' },
+  ignored: { text: 'Исключён', cls: 'ev-ignored' },
+  removed: { text: 'Удалён', cls: 'ev-removed' },
+  reload_err: { text: 'Ошибка reload', cls: 'ev-reload_err' },
 };
 
 function applyTheme(theme) {
@@ -45,7 +45,7 @@ async function apiFetch(url, options = {}) {
   }
   const resp = await fetch(url, Object.assign({}, options, { headers }));
   if (resp.status === 401) {
-    const tok = window.prompt('Enter web.auth_token to access the API:');
+    const tok = window.prompt('Введите web.auth_token для доступа к API:');
     if (tok !== null) {
       state.token = tok.trim();
       localStorage.setItem('ab_token', state.token);
@@ -80,7 +80,7 @@ function formatTime(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 async function refreshRulesPreview() {
@@ -94,7 +94,7 @@ async function refreshRulesPreview() {
       .filter((l) => l && !l.startsWith('#') && l !== 'payload:' && l !== 'payload: []');
     document.getElementById('rule-count-pill').textContent = ruleLines.length;
   } catch (err) {
-    document.getElementById('rule-preview').textContent = `Failed to load rules: ${err.message}`;
+    document.getElementById('rule-preview').textContent = `Ошибка загрузки списка: ${err.message}`;
   }
 }
 
@@ -111,7 +111,7 @@ async function refreshAll() {
   } catch (err) {
     const badge = document.getElementById('mihomo-badge');
     badge.className = 'status-pill status-err';
-    badge.querySelector('.status-text').textContent = `API Error: ${err.message}`;
+    badge.querySelector('.status-text').textContent = `Ошибка API: ${err.message}`;
   }
 }
 
@@ -124,7 +124,7 @@ function renderStatus(data) {
     badgeText.textContent = `Mihomo ${rt.mihomo_version || 'OK'} · ${rt.rule_provider || 'autobypass'}`;
   } else {
     badge.className = 'status-pill status-err';
-    badgeText.textContent = `Disconnected from Mihomo${rt.mihomo_error ? ': ' + rt.mihomo_error : ''}`;
+    badgeText.textContent = `Нет связи с Mihomo${rt.mihomo_error ? ': ' + rt.mihomo_error : ''}`;
   }
 
   document.getElementById('stat-bypass').textContent = rt.bypass_count ?? 0;
@@ -135,7 +135,7 @@ function renderStatus(data) {
   const eventsEl = document.getElementById('events-list');
   const events = data.events || [];
   if (events.length === 0) {
-    eventsEl.innerHTML = '<li class="empty-state">No events yet</li>';
+    eventsEl.innerHTML = '<li class="empty-state">Событий пока нет</li>';
   } else {
     eventsEl.innerHTML = events.slice(0, 30).map((ev) => {
       const meta = eventLabels[ev.kind] || { text: ev.kind, cls: 'badge-soft' };
@@ -157,13 +157,13 @@ function renderDomains(list) {
   document.getElementById('domains-count-pill').textContent = list.length;
   const tbody = document.getElementById('domains-tbody');
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No bypassed domains yet</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Список доменов пуст</td></tr>';
     return;
   }
   tbody.innerHTML = list.map((d) => {
-    const subHost = d.original_host && d.original_host !== d.domain ? `from ${escapeHTML(d.original_host)} · ` : '';
+    const subHost = d.original_host && d.original_host !== d.domain ? `из ${escapeHTML(d.original_host)} · ` : '';
     const delayBadge = d.proxy_delay_ms ? `<span class="delay-pill">${d.proxy_delay_ms} ms</span>` : '';
-    const srcText = d.source === 'manual' ? 'Manual' : 'Auto';
+    const srcText = d.source === 'manual' ? 'Вручную' : 'Авто';
     const srcCls = d.source === 'manual' ? 'badge-manual' : 'badge-auto';
     return `
       <tr>
@@ -178,10 +178,10 @@ function renderDomains(list) {
         <td><span class="badge-soft ${srcCls}">${srcText}</span></td>
         <td>
           <div class="actions-cell">
-            <button class="btn btn-icon-action btn-warn-icon" type="button" data-tooltip="Add to ignore list (always DIRECT)" aria-label="Add to ignore list (always DIRECT)" onclick="moveToIgnore('${escapeHTML(d.domain)}')">
+            <button class="btn btn-icon-action btn-warn-icon" type="button" data-tooltip="Добавить в исключения (всегда DIRECT)" aria-label="Добавить в исключения (всегда DIRECT)" onclick="moveToIgnore('${escapeHTML(d.domain)}')">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
             </button>
-            <button class="btn btn-icon-action btn-danger-icon" type="button" data-tooltip="Remove from bypass" aria-label="Remove from bypass" onclick="removeDomain('${escapeHTML(d.domain)}')">
+            <button class="btn btn-icon-action btn-danger-icon" type="button" data-tooltip="Удалить из обхода" aria-label="Удалить из обхода" onclick="removeDomain('${escapeHTML(d.domain)}')">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
           </div>
@@ -194,13 +194,13 @@ function renderDomains(list) {
 function renderIgnored(list) {
   const el = document.getElementById('ignore-list');
   if (list.length === 0) {
-    el.innerHTML = '<li class="empty-state">No ignored domains</li>';
+    el.innerHTML = '<li class="empty-state">Исключений нет</li>';
     return;
   }
   el.innerHTML = list.map((d) => `
     <li class="chip-item">
       <span>${escapeHTML(d)}</span>
-      <button class="chip-del" type="button" title="Remove from ignore list" onclick="removeIgnore('${escapeHTML(d)}')">&times;</button>
+      <button class="chip-del" type="button" title="Удалить из исключений" onclick="removeIgnore('${escapeHTML(d)}')">&times;</button>
     </li>
   `).join('');
 }
@@ -214,7 +214,7 @@ function setProbeAlert(text, kind) {
 window.removeDomain = async (dom) => {
   try {
     await apiFetch(`/api/domains?domain=${encodeURIComponent(dom)}`, { method: 'DELETE' });
-    showToast(`Removed: +.${dom}`);
+    showToast(`Удалено: +.${dom}`);
     await refreshAll();
   } catch (err) {
     showToast(err.message, 'err');
@@ -224,7 +224,7 @@ window.removeDomain = async (dom) => {
 window.moveToIgnore = async (dom) => {
   try {
     await apiFetch('/api/ignore', { method: 'POST', body: JSON.stringify({ domain: dom }) });
-    showToast(`Moved to ignore list: ${dom}`);
+    showToast(`Перенесено в исключения: ${dom}`);
     await refreshAll();
   } catch (err) {
     showToast(err.message, 'err');
@@ -234,7 +234,7 @@ window.moveToIgnore = async (dom) => {
 window.removeIgnore = async (dom) => {
   try {
     await apiFetch(`/api/ignore?domain=${encodeURIComponent(dom)}`, { method: 'DELETE' });
-    showToast(`Removed from ignore list: ${dom}`);
+    showToast(`Удалено из исключений: ${dom}`);
     await refreshAll();
   } catch (err) {
     showToast(err.message, 'err');
@@ -248,7 +248,7 @@ document.getElementById('probe-form').addEventListener('submit', async (e) => {
   const submitBtn = document.getElementById('probe-submit-btn');
 
   submitBtn.disabled = true;
-  setProbeAlert('Probing DIRECT and PROXY...', 'warn');
+  setProbeAlert('Выполняется проверка DIRECT и PROXY...', 'warn');
 
   try {
     const res = await apiFetch('/api/probe', {
@@ -257,17 +257,17 @@ document.getElementById('probe-form').addEventListener('submit', async (e) => {
     });
     const r = res.result || {};
     if (r.direct_ok) {
-      setProbeAlert(`DIRECT reachable (${r.direct_delay_ms} ms) — no bypass needed.`, 'ok');
+      setProbeAlert(`DIRECT доступен (${r.direct_delay_ms} ms) — добавление в обход не требуется.`, 'ok');
     } else if (r.should_bypass) {
-      const statusText = res.added ? `Added: +.${res.target_domain}` : `Already in list.`;
-      setProbeAlert(`DIRECT failed (${r.direct_error}), PROXY (${r.proxy_group}) responded in ${r.proxy_delay_ms} ms. ${statusText}`, 'ok');
-      if (res.added) showToast(`Added: +.${res.target_domain}`);
+      const statusText = res.added ? `Добавлен в список: +.${res.target_domain}` : `Уже присутствует в списке.`;
+      setProbeAlert(`DIRECT недоступен (${r.direct_error}), PROXY (${r.proxy_group}) отвечает за ${r.proxy_delay_ms} ms. ${statusText}`, 'ok');
+      if (res.added) showToast(`Добавлено: +.${res.target_domain}`);
     } else {
-      setProbeAlert(`Unreachable via both DIRECT (${r.direct_error}) and PROXY (${r.proxy_error}).`, 'err');
+      setProbeAlert(`Сайт не открывается ни через DIRECT (${r.direct_error}), ни через PROXY (${r.proxy_error}).`, 'err');
     }
     await refreshAll();
   } catch (err) {
-    setProbeAlert(`Error: ${err.message}`, 'err');
+    setProbeAlert(`Ошибка: ${err.message}`, 'err');
   } finally {
     submitBtn.disabled = false;
   }
@@ -283,13 +283,13 @@ document.getElementById('add-direct-btn').addEventListener('click', async () => 
       method: 'POST',
       body: JSON.stringify({ domain: domainInput, collapse }),
     });
-    const msg = res.added ? `Added +.${res.domain}` : `Domain +.${res.domain} is already in the list`;
+    const msg = res.added ? `Добавлен +.${res.domain}` : `Домен +.${res.domain} уже есть в списке`;
     setProbeAlert(msg, 'ok');
     showToast(msg);
     input.value = '';
     await refreshAll();
   } catch (err) {
-    setProbeAlert(`Error: ${err.message}`, 'err');
+    setProbeAlert(`Ошибка: ${err.message}`, 'err');
   }
 });
 
@@ -300,7 +300,7 @@ document.getElementById('ignore-form').addEventListener('submit', async (e) => {
   if (!dom) return;
   try {
     await apiFetch('/api/ignore', { method: 'POST', body: JSON.stringify({ domain: dom }) });
-    showToast(`Added to ignore list: ${dom}`);
+    showToast(`Добавлено в исключения: ${dom}`);
     input.value = '';
     await refreshAll();
   } catch (err) {
@@ -311,10 +311,10 @@ document.getElementById('ignore-form').addEventListener('submit', async (e) => {
 document.getElementById('reload-btn').addEventListener('click', async () => {
   try {
     await apiFetch('/api/reload', { method: 'POST' });
-    showToast('Rule-provider reloaded in Mihomo');
+    showToast('Провайдер правил обновлён в Mihomo');
     await refreshAll();
   } catch (err) {
-    showToast(`Reload error: ${err.message}`, 'err');
+    showToast(`Ошибка reload: ${err.message}`, 'err');
   }
 });
 
@@ -341,9 +341,9 @@ document.querySelectorAll('.seg-btn').forEach((btn) => {
 document.getElementById('copy-rules-btn').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(state.ruleText || document.getElementById('rule-preview').textContent);
-    showToast('Rule list copied to clipboard');
+    showToast('Список правил скопирован');
   } catch {
-    showToast('Failed to copy to clipboard', 'err');
+    showToast('Не удалось скопировать в буфер обмена', 'err');
   }
 });
 

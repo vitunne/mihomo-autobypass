@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,25 +20,25 @@
         </div>
         <div>
           <h1>Mihomo AutoBypass</h1>
-          <p class="subtitle">Automatic bypass for Keenetic · xkeen</p>
+          <p class="subtitle">Автообход блокировок для Keenetic · xkeen</p>
         </div>
       </div>
 
       <div class="topbar-actions">
         <span id="mihomo-badge" class="status-pill status-warn">
           <span class="status-dot"></span>
-          <span class="status-text">Connecting...</span>
+          <span class="status-text">Подключение...</span>
         </span>
-        <button id="reload-btn" class="btn btn-surface" type="button" title="Reload rule-provider in Mihomo">
+        <button id="reload-btn" class="btn btn-surface" type="button" title="Перезагрузить rule-provider в Mihomo">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
             <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
             <path d="M16 16h5v5"/>
           </svg>
-          <span>Reload Rules</span>
+          <span>Обновить правила</span>
         </button>
-        <button id="theme-toggle" class="btn btn-icon" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <button id="theme-toggle" class="btn btn-icon" type="button" title="Переключить тему" aria-label="Переключить тему">
           <svg id="theme-icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
@@ -55,7 +55,7 @@
     <section class="stats-grid">
       <div class="stat-card">
         <div class="stat-top">
-          <span class="stat-label">Bypassed Domains</span>
+          <span class="stat-label">В списке обхода</span>
           <span class="stat-icon stat-icon-sky">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           </span>
@@ -65,7 +65,7 @@
 
       <div class="stat-card">
         <div class="stat-top">
-          <span class="stat-label">Ignored</span>
+          <span class="stat-label">Исключения</span>
           <span class="stat-icon stat-icon-amber">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
           </span>
@@ -75,7 +75,7 @@
 
       <div class="stat-card">
         <div class="stat-top">
-          <span class="stat-label">Active Proxy</span>
+          <span class="stat-label">Активный прокси</span>
           <span class="stat-icon stat-icon-green">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           </span>
@@ -85,7 +85,7 @@
 
       <div class="stat-card">
         <div class="stat-top">
-          <span class="stat-label">DIRECT / Cooldown Cache</span>
+          <span class="stat-label">Кэш DIRECT / Cooldown</span>
           <span class="stat-icon stat-icon-violet">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
           </span>
@@ -96,23 +96,23 @@
 
     <section class="card probe-card">
       <div class="card-head">
-        <h2>Probe or Add Domain</h2>
+        <h2>Проверка и добавление домена</h2>
       </div>
       <form id="probe-form" class="probe-bar">
         <div class="input-with-icon">
           <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <input id="domain-input" type="text" placeholder="discord.com or https://cdn.example.com" required>
+          <input id="domain-input" type="text" placeholder="discord.com или https://cdn.example.com" required>
         </div>
 
         <label class="switch-pill">
           <input id="collapse-checkbox" type="checkbox" checked>
           <span class="switch-track"><span class="switch-thumb"></span></span>
-          <span class="switch-text">Root domain</span>
+          <span class="switch-text">Корневой домен</span>
         </label>
 
         <div class="probe-buttons">
-          <button type="submit" id="probe-submit-btn" class="btn btn-primary">Probe</button>
-          <button type="button" id="add-direct-btn" class="btn btn-surface">Add Manually</button>
+          <button type="submit" id="probe-submit-btn" class="btn btn-primary">Проверить</button>
+          <button type="button" id="add-direct-btn" class="btn btn-surface">Добавить вручную</button>
         </div>
       </form>
       <div id="probe-result" class="alert hidden"></div>
@@ -123,12 +123,12 @@
         <section class="card">
           <div class="card-head">
             <div class="title-with-count">
-              <h2>Bypassed Domains</h2>
+              <h2>Домены в обходе</h2>
               <span id="domains-count-pill" class="count-pill">0</span>
             </div>
             <div class="input-with-icon search-box">
               <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="search-input" type="search" placeholder="Search domains...">
+              <input id="search-input" type="search" placeholder="Поиск по домену...">
             </div>
           </div>
 
@@ -136,10 +136,10 @@
             <table>
               <thead>
                 <tr>
-                  <th>Domain</th>
-                  <th>Reason &amp; Latency</th>
-                  <th>Source</th>
-                  <th class="col-actions">Actions</th>
+                  <th>Домен</th>
+                  <th>Причина и задержка</th>
+                  <th>Источник</th>
+                  <th class="col-actions">Действия</th>
                 </tr>
               </thead>
               <tbody id="domains-tbody"></tbody>
@@ -150,43 +150,43 @@
         <section class="card">
           <div class="card-head">
             <div class="title-with-count">
-              <h2>Rule List <code class="inline-code">autobypass</code></h2>
+              <h2>Список правил <code class="inline-code">autobypass</code></h2>
               <span id="rule-count-pill" class="count-pill">0</span>
             </div>
             <div class="rule-toolbar">
-              <div class="segmented" role="tablist" aria-label="Rule list format">
+              <div class="segmented" role="tablist" aria-label="Формат списка правил">
                 <button type="button" class="seg-btn active" data-format="list">autobypass.list</button>
                 <button type="button" class="seg-btn" data-format="yaml">autobypass.yaml</button>
               </div>
-              <button type="button" id="copy-rules-btn" class="btn btn-surface btn-sm" title="Copy rule list">
+              <button type="button" id="copy-rules-btn" class="btn btn-surface btn-sm" title="Копировать список">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                <span>Copy</span>
+                <span>Копировать</span>
               </button>
-              <button type="button" id="download-rules-btn" class="btn btn-surface btn-sm" title="Download file">
+              <button type="button" id="download-rules-btn" class="btn btn-surface btn-sm" title="Скачать файл">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                <span>Download</span>
+                <span>Скачать</span>
               </button>
             </div>
           </div>
-          <pre id="rule-preview" class="rule-preview">Loading...</pre>
+          <pre id="rule-preview" class="rule-preview">Загрузка...</pre>
         </section>
       </div>
 
       <aside class="side-col">
         <section class="card">
           <div class="card-head">
-            <h2>Ignore List (always DIRECT)</h2>
+            <h2>Исключения (всегда DIRECT)</h2>
           </div>
           <form id="ignore-form" class="ignore-bar">
-            <input id="ignore-input" type="text" placeholder="mybank.com or example.local" required>
-            <button type="submit" class="btn btn-surface">Add</button>
+            <input id="ignore-input" type="text" placeholder="mybank.ru или gosuslugi.ru" required>
+            <button type="submit" class="btn btn-surface">Добавить</button>
           </form>
           <ul id="ignore-list" class="chip-list"></ul>
         </section>
 
         <section class="card">
           <div class="card-head">
-            <h2>Activity Log</h2>
+            <h2>Журнал событий</h2>
           </div>
           <ul id="events-list" class="timeline"></ul>
         </section>

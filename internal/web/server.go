@@ -197,7 +197,7 @@ func (s *Server) handleDomains(w http.ResponseWriter, r *http.Request) {
 		}
 		host, ok := domain.NormalizeHost(body.Domain)
 		if !ok {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid domain or URL"})
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "некорректный домен или URL"})
 			return
 		}
 		collapse := s.cfg.Domain.CollapseToRoot
@@ -210,7 +210,7 @@ func (s *Server) handleDomains(w http.ResponseWriter, r *http.Request) {
 		}
 		reason := strings.TrimSpace(body.Reason)
 		if reason == "" {
-			reason = "added manually"
+			reason = "добавлено вручную"
 		}
 		added, err := s.store.AddBypass(store.DomainEntry{
 			Domain:       target,

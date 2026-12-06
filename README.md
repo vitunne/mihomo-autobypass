@@ -3,90 +3,90 @@
 [![CI](https://github.com/vitunne/mihomo-autobypass/actions/workflows/ci.yml/badge.svg)](https://github.com/vitunne/mihomo-autobypass/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/vitunne/mihomo-autobypass)](https://github.com/vitunne/mihomo-autobypass/releases)
 [![Go Version](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-22c55e)](#-build-from-source)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-22c55e)](#-сборка-из-исходников)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Lightweight, zero-dependency Go daemon (~7 MB static binary) with an embedded Web UI for **Keenetic routers (Entware + xkeen + Mihomo)**.
+Лёгкий демон на Go (**без внешних зависимостей**, статический бинарник ~7 МБ) со встроенным Web UI для роутеров **Keenetic (Entware + xkeen + Mihomo)**.
 
-It monitors traffic via Mihomo's API in real time and **automatically detects domains that fail to open over `DIRECT`** — due to SNI/IP blocks, TCP RSTs, TLS blackholes, or 16 KB mid-stream DPI freezes. After verifying reachability through your proxy, it atomically updates a Mihomo `rule-provider`, hot-reloads rules via the REST API, and closes stuck `DIRECT` sockets so open browser tabs recover immediately.
-
----
-
-## Features
-
-- **Zero external dependencies (Go stdlib only)** — minimal RAM and CPU footprint on embedded router hardware.
-- **Four real-time detection signals**:
-  1. Initial connection stall / TLS blackhole (`download <= 200 B` for longer than `3.5s`).
-  2. Mid-stream 16 KB DPI freeze (`10 KB <= download <= 32 KB` with zero progress across consecutive polls).
-  3. Rapid retry bursts (`burst attempts`) with no healthy active connection.
-  4. Instant Mihomo `/logs` stream parsing (NDJSON + built-in RFC 6455 WebSocket fallback) for `dial DIRECT ... error:` events.
-- **Dual-path verification (`DIRECT` vs `PROXY`)**:
-  - Confirms `DIRECT` failure with an optional deep HTTP check (up to 48 KB body read, HTTP 451 detection, and ISP block-page redirect detection).
-  - Caches reachable sites as `DIRECT OK` and puts sites that fail over both `DIRECT` and `PROXY` into a temporary `cooldown`.
-- **Smart root-domain collapsing**: `cdn.example.com` -> `+.example.com`, aware of multi-part TLDs (`co.uk`, `spb.ru`, `com.ua`) and shared hosting/CDN suffixes (`github.io`, `pages.dev`, `cloudfront.net`, `vercel.app`, etc.).
-- **Works with proxy groups and standalone proxies**: `proxy_group: "auto"` discovers `PROXY` / `Selector` / `URLTest` groups or falls back to the first standalone proxy node.
-- **Embedded Web UI & HTTP rule-provider endpoints**: manage bypassed domains, configure permanent `DIRECT` exceptions, run manual probes, inspect live `autobypass.list` / `autobypass.yaml`, and review recent events.
+Сервис в реальном времени отслеживает трафик через API Mihomo и **сам определяет домены, которые перестали открываться напрямую (`DIRECT`)** — из-за блокировки по SNI/IP, TCP RST, таймаутов TLS или зависания потока на 16 КБ (ТСПУ). После перепроверки через прокси домен автоматически попадает в `rule-provider`, правила Mihomo перезагружаются на лету, а зависшие `DIRECT`-сокеты закрываются, чтобы вкладка в браузере открылась сразу.
 
 ---
 
-## Architecture
+## Возможности
+
+- **Полностью автономный бинарник на Go stdlib** — ноль сторонних пакетов, минимальное потребление RAM и CPU на роутере.
+- **Четыре механизма детекции проблемного трафика**:
+  1. Начальное зависание / TLS blackhole (`initial stall`: `download <= 200 B` дольше `3.5s`).
+  2. Зависание после первых 16 КБ (`16KB freeze`: `10 КБ <= download <= 32 КБ` без прогресса на нескольких опросах).
+  3. Серия быстрых неудачных попыток подключения (`burst attempts`).
+  4. Мгновенный разбор потока логов Mihomo `/logs` (NDJSON + RFC 6455 WebSocket fallback) на ошибки `dial DIRECT ... error:`.
+- **Защита от ложных срабатываний (`DIRECT` vs `PROXY`)**:
+  - Если сайт открывается напрямую (с глубокой HTTP-проверкой до 48 КБ, проверкой на HTTP 451 и редиректы-заглушки провайдера) — кэшируется как `DIRECT OK`.
+  - Если сайт не открывается ни напрямую, ни через прокси (ресурс реально упал) — отправляется во временный `cooldown`, не засоряя список обхода.
+- **Умное сворачивание доменов**: `cdn.example.com` -> `+.example.com` с учётом составных TLD (`co.uk`, `spb.ru`, `com.ua`) и общих облачных платформ (`github.io`, `pages.dev`, `cloudfront.net`, `vercel.app` и др.).
+- **Поддержка одиночных прокси и `proxy-groups`**: с `proxy_group: "auto"` автоматически находит группу `PROXY` / `Selector` / `URLTest` или одиночный прокси (например, `vless-reality`).
+- **Встроенный Web UI и HTTP-провайдеры**: управление списком обхода, белым списком исключений (`DIRECT`), ручная проверка доменов, live-просмотр `autobypass.list` / `autobypass.yaml` и лента событий.
+
+---
+
+## Архитектура работы
 
 ```mermaid
 flowchart LR
-    Client["LAN Device"] -->|"TProxy (DIRECT via MATCH)"| Mihomo["Mihomo (xkeen)"]
-    Mihomo -->|"GET /connections & /logs"| Detector["mihomo-autobypass"]
-    Detector -->|"Compare DIRECT vs PROXY"| Prober["Dual-Path Prober"]
-    Prober -->|"DIRECT failed, PROXY OK"| Store["autobypass.list + state.json"]
+    Client["Устройство в LAN"] -->|"TProxy (DIRECT по MATCH)"| Mihomo["Mihomo (xkeen)"]
+    Mihomo -->|"GET /connections и /logs"| Detector["mihomo-autobypass"]
+    Detector -->|"Проверка DIRECT vs PROXY"| Prober["Dual-Path Prober"]
+    Prober -->|"DIRECT не отвечает, PROXY OK"| Store["autobypass.list + state.json"]
     Store -->|"PUT /providers/rules/autobypass"| Mihomo
     Detector -->|"DELETE /connections/{id}"| Mihomo
 ```
 
 ---
 
-## Choosing a Binary for Keenetic
+## Выбор бинарника для Keenetic
 
-Check your router's architecture over SSH with `uname -m`:
+Скрипт `install.sh` определяет архитектуру автоматически. Для ручной проверки выполните по SSH на роутере `uname -m`:
 
-| `uname -m` | Go Target | Binary Name | Example Keenetic Models |
+| `uname -m` | Архитектура Go | Имя бинарника | Примеры моделей Keenetic |
 |---|---|---|---|
 | `aarch64` | `linux/arm64` | `mihomo-autobypass-linux-arm64` | Hopper (KN-1811), Sprinter SE, Peak, Titan, Ultra (KN-1812) |
 | `mips` / `mipsel` | `linux/mipsle` (`softfloat`) | `mihomo-autobypass-linux-mipsle` | Giga (KN-1010/1011), Ultra (KN-1810), Viva (KN-1910), Speedster |
-| `armv7l` | `linux/armv7` | `mihomo-autobypass-linux-armv7` | 32-bit ARMv7 models |
-| `x86_64` | `linux/amd64` | `mihomo-autobypass-linux-amd64` | Linux x86_64 server / VM |
+| `armv7l` | `linux/armv7` | `mihomo-autobypass-linux-armv7` | Модели на ARMv7 (32-bit ARM) |
+| `x86_64` | `linux/amd64` | `mihomo-autobypass-linux-amd64` | Сервер / ПК / VM под x86_64 |
 
 ---
 
-## Quick Install on Keenetic (Entware + xkeen)
+## Быстрая установка на Keenetic (Entware + xkeen)
 
-### 1. One-command install (recommended)
+### 1. Установка одной командой (рекомендуется)
 
-Run via SSH on your router — the installer automatically detects the CPU architecture, verifies `SHA256SUMS`, creates `/opt/etc/mihomo-autobypass/config.yaml`, sets up `/opt/etc/init.d/S99mihomo-autobypass`, and starts the service:
+Выполните по SSH на роутере — скрипт сам определит архитектуру CPU, проверит `SHA256SUMS`, создаст `/opt/etc/mihomo-autobypass/config.yaml`, настроит `/opt/etc/init.d/S99mihomo-autobypass` и запустит сервис:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/vitunne/mihomo-autobypass/main/install.sh | sh
 ```
 
-Or with `wget`:
+Или через `wget`:
 
 ```sh
 wget -qO- https://raw.githubusercontent.com/vitunne/mihomo-autobypass/main/install.sh | sh
 ```
 
-Optional overrides and uninstall:
+Дополнительные опции и удаление:
 
 ```sh
-# Pin a specific release or override detected architecture
+# Установить конкретную версию или принудительно задать архитектуру
 VERSION=v0.1.0 ARCH=mipsle curl -fsSL https://raw.githubusercontent.com/vitunne/mihomo-autobypass/main/install.sh | sh
 
-# Uninstall binary and init script (keeps config & state)
+# Удалить бинарник и init-скрипт (сохранив конфиг и базу доменов)
 curl -fsSL https://raw.githubusercontent.com/vitunne/mihomo-autobypass/main/install.sh | sh -s -- --uninstall
 ```
 
-> Adjust `storage.rule_file` or `mihomo.proxy_group` in `/opt/etc/mihomo-autobypass/config.yaml` if needed (`"auto"` works out of the box). For manual installation, download the matching binary from [Releases](https://github.com/vitunne/mihomo-autobypass/releases).
+> При необходимости скорректируйте `storage.rule_file` или `mihomo.proxy_group` в `/opt/etc/mihomo-autobypass/config.yaml` (значение `"auto"` работает из коробки). Для ручной установки скачайте нужный бинарник со страницы [Releases](https://github.com/vitunne/mihomo-autobypass/releases).
 
-### 2. Configure `/opt/etc/mihomo/config.yaml`
+### 2. Настройка `/opt/etc/mihomo/config.yaml`
 
-Enable `external-controller`, set `log-level: warning`, add the `autobypass` rule-provider, and place the `RULE-SET` rule above `MATCH,DIRECT` (see [configs/mihomo-snippet.yaml](configs/mihomo-snippet.yaml)):
+Добавьте в конфиг Mihomo контроллер API, уровень логов `warning`, `rule-provider` `autobypass` и правило выше `MATCH,DIRECT` (полный пример — в [configs/mihomo-snippet.yaml](configs/mihomo-snippet.yaml)):
 
 ```yaml
 external-controller: 127.0.0.1:9090
@@ -100,24 +100,24 @@ rule-providers:
     path: ./rule-sets/autobypass.list
 
 rules:
-  # ... your existing rules ...
+  # ... ваши остальные правила ...
   - RULE-SET,autobypass,PROXY
   - MATCH,DIRECT
 ```
 
-> Replace `PROXY` with the exact name of your proxy group or proxy node in `config.yaml`.
+> Замените `PROXY` на точное имя вашей прокси-группы или прокси-узла из `config.yaml`.
 
-### 3. Start the services
+### 3. Проверка и перезапуск
 
 ```sh
 mihomo -t -d /opt/etc/mihomo -f /opt/etc/mihomo/config.yaml
 xkeen -restart
-/opt/etc/init.d/S99mihomo-autobypass start
+/opt/etc/init.d/S99mihomo-autobypass restart
 ```
 
-Open the Web UI at **`http://<router-ip>:8099`** (typically `http://192.168.1.1:8099`).
+Web UI будет доступен по адресу: **`http://<IP-роутера>:8099`** (обычно `http://192.168.1.1:8099`).
 
-Service management:
+Управление сервисом:
 
 ```sh
 /opt/etc/init.d/S99mihomo-autobypass {start|stop|restart|status}
@@ -126,34 +126,34 @@ tail -f /opt/var/log/mihomo-autobypass.log
 
 ---
 
-## Build from Source
+## Сборка из исходников
 
-Requires **Go 1.22+**:
+Требуется только **Go 1.22+**:
 
 ```bash
 git clone https://github.com/vitunne/mihomo-autobypass.git
 cd mihomo-autobypass
 
-# Run tests
+# Прогнать тесты
 make test
 
-# Build static binaries for all Keenetic architectures into ./dist/
+# Собрать статические бинарники для всех архитектур Keenetic в ./dist/
 make build-keenetic
 ```
 
 ---
 
-## CLI Flags
+## CLI-флаги
 
-| Flag | Description |
+| Флаг | Описание |
 |---|---|
-| `-config <path>` | Path to YAML/JSON configuration file |
-| `-probe <domain/url>` | Probe a single domain (`DIRECT` vs `PROXY`) and print JSON result |
-| `-add` | Used with `-probe` to add the domain if `PROXY` succeeds |
-| `-print-default-config` | Print the default YAML configuration to stdout |
-| `-version` | Print version and commit hash |
+| `-config <path>` | Путь к YAML/JSON-файлу конфигурации |
+| `-probe <domain/url>` | Разовая проверка домена (`DIRECT` vs `PROXY`) и вывод результата в JSON |
+| `-add` | В паре с `-probe` добавляет домен в список обхода, если через прокси он доступен |
+| `-print-default-config` | Вывести шаблон конфигурации YAML в stdout |
+| `-version` | Показать версию и коммит |
 
-Example CLI probe:
+Пример консольной проверки:
 
 ```sh
 /opt/bin/mihomo-autobypass -config /opt/etc/mihomo-autobypass/config.yaml -probe https://example.com -add
@@ -161,26 +161,26 @@ Example CLI probe:
 
 ---
 
-## REST API & HTTP Endpoints
+## REST API и HTTP-эндпоинты
 
-When `web.auth_token` is set, all `/api/*` endpoints require `Authorization: Bearer <token>`.
+Если задать `web.auth_token`, все `/api/*`-запросы будут требовать заголовок `Authorization: Bearer <token>` (в Web UI появится окно ввода токена).
 
-| Method & Path | Description |
+| Метод и путь | Назначение |
 |---|---|
-| `GET /` | Embedded Web UI |
-| `GET /provider/autobypass.list` | Plain-text rule list (`+.domain`) |
-| `GET /provider/autobypass.yaml` | YAML rule-provider payload |
-| `GET /api/status` | Mihomo connection status, runtime metrics, and recent events |
-| `GET /api/domains?q=...` | Bypassed domains and ignore list |
-| `POST /api/domains` | Manually add a domain (`{"domain":"...","collapse":true}`) |
-| `DELETE /api/domains?domain=...` | Remove a domain from the bypass list |
-| `POST /api/ignore` | Add a domain to the ignore list (always `DIRECT`) |
-| `DELETE /api/ignore?domain=...` | Remove a domain from the ignore list |
-| `POST /api/probe` | Probe `DIRECT` vs `PROXY` (`{"domain":"...","auto_add":true}`) |
-| `POST /api/reload` | Sync rule file and reload provider in Mihomo |
+| `GET /` | Встроенный Web UI |
+| `GET /provider/autobypass.list` | Список правил в текстовом формате (`+.domain`) |
+| `GET /provider/autobypass.yaml` | Список правил в формате YAML (`payload:`) |
+| `GET /api/status` | Статус подключения к Mihomo, метрики и журнал событий |
+| `GET /api/domains?q=...` | Список добавленных доменов и исключений |
+| `POST /api/domains` | Ручное добавление домена (`{"domain":"...","collapse":true}`) |
+| `DELETE /api/domains?domain=...` | Удаление домена из списка обхода |
+| `POST /api/ignore` | Добавление домена в исключения (`DIRECT` навсегда) |
+| `DELETE /api/ignore?domain=...` | Удаление домена из исключений |
+| `POST /api/probe` | Проверка `DIRECT` vs `PROXY` (`{"domain":"...","auto_add":true}`) |
+| `POST /api/reload` | Синхронизация файла и принудительный reload провайдера в Mihomo |
 
 ---
 
-## License
+## Лицензия
 
 [MIT](LICENSE)

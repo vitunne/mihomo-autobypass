@@ -1,5 +1,5 @@
-# Add this snippet to your mihomo config (typically /opt/etc/mihomo/config.yaml)
-# Replace "PROXY" with the actual proxy group or proxy node name from your config.
+# Добавьте этот блок в ваш конфиг mihomo (обычно /opt/etc/mihomo/config.yaml)
+# Замените "PROXY" на точное имя вашей прокси-группы или прокси-узла.
 
 external-controller: 127.0.0.1:9090
 log-level: warning
@@ -11,7 +11,7 @@ rule-providers:
     format: text
     path: /opt/etc/mihomo/rule-sets/autobypass.list
 
-# Alternative HTTP mode (when running mihomo-autobypass on another host):
+# Альтернативный вариант по HTTP (если сервис запущен не на роутере):
 #  autobypass:
 #    type: http
 #    behavior: domain
@@ -21,6 +21,6 @@ rule-providers:
 #    interval: 86400
 
 rules:
-  # The autobypass rule must appear ABOVE the final MATCH,DIRECT rule
+  # Правило автообхода должно стоять ВЫШЕ финального MATCH,DIRECT
   - RULE-SET,autobypass,PROXY
   - MATCH,DIRECT

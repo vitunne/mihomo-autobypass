@@ -3,10 +3,10 @@
 ## [v0.1.0] - 2026-12-06
 
 ### Added
-- Real-time monitoring of active Mihomo `DIRECT` connections (`GET /connections`) and log stream (`/logs`, NDJSON + RFC 6455 WebSocket fallback).
-- Detection of initial TLS/connection stalls, rapid retry bursts (`burst_attempts`), `dial DIRECT` log errors, and mid-stream 16 KB DPI freezes.
-- Dual-path (`DIRECT` vs `PROXY`) prober with deep HTTP checks (HTTP 451, ISP block redirects, and body reads up to 48 KB).
-- Domain normalization and root-domain collapsing (`RootDomain`) with multi-part TLD and shared platform support (`github.io`, `pages.dev`, `cloudfront.net`, etc.).
-- Atomic rule-provider file generation (`text` or `yaml`), hot reload via `PUT /providers/rules/{name}`, and automatic closing of stuck `DIRECT` sockets.
-- Embedded Web UI and REST API (`0.0.0.0:8099`) with bypass management, ignore list, live rule preview, and HTTP provider endpoints.
-- Entware init script (`S99mihomo-autobypass`) and setup helper for Keenetic routers running `xkeen`.
+- Автоматический мониторинг активных `DIRECT`-подключений Mihomo (`GET /connections`) и потока логов (`/logs`, NDJSON + RFC 6455 WebSocket fallback).
+- Детектирование начальных зависаний/таймаутов TLS, серий попыток (`burst_attempts`), ошибок `dial DIRECT` и зависаний после 16 КБ (ТСПУ).
+- Двойная проверка доступности (`DIRECT` vs `PROXY`) с глубокой HTTP-проверкой (отслеживание HTTP 451, редиректов-заглушек и обрыва чтения тела до 48 КБ).
+- Нормализация и сворачивание поддоменов к корневому домену (`RootDomain`) с поддержкой составных TLD и облачных платформ (`github.io`, `pages.dev`, `cloudfront.net` и др.).
+- Атомарная генерация `rule-provider` (`text` или `yaml`), горячее обновление через `PUT /providers/rules/{name}` и закрытие зависших `DIRECT`-сокетов.
+- Встроенный Web UI и REST API (`0.0.0.0:8099`) с управлением списками обхода, исключениями, live-просмотром `autobypass`, тёмной/светлой темой и лентой событий.
+- Единый скрипт установки `install.sh` (автоопределение архитектуры, проверка `SHA256SUMS`, настройка `S99mihomo-autobypass`) и init-скрипт для Keenetic Entware + `xkeen`.
