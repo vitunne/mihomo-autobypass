@@ -45,3 +45,4 @@ jobs:
             dist/SHA256SUMS
             configs/config.example.yaml
             deploy/entware/S99mihomo-autobypass
+            install.sh

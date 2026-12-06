@@ -58,25 +58,31 @@ Check your router's architecture over SSH with `uname -m`:
 
 ## Quick Install on Keenetic (Entware + xkeen)
 
-### 1. Download a prebuilt release binary
+### 1. One-command install (recommended)
 
-Run via SSH on your router (example for `aarch64`; replace the binary suffix for other architectures):
+Run via SSH on your router — the installer automatically detects the CPU architecture, verifies `SHA256SUMS`, creates `/opt/etc/mihomo-autobypass/config.yaml`, sets up `/opt/etc/init.d/S99mihomo-autobypass`, and starts the service:
 
 ```sh
-mkdir -p /opt/etc/mihomo-autobypass /opt/etc/mihomo/rule-sets /opt/var/log /opt/var/run
-
-curl -L -o /opt/bin/mihomo-autobypass \
-  https://github.com/vitunne/mihomo-autobypass/releases/latest/download/mihomo-autobypass-linux-arm64
-curl -L -o /opt/etc/mihomo-autobypass/config.yaml \
-  https://github.com/vitunne/mihomo-autobypass/releases/latest/download/config.example.yaml
-curl -L -o /opt/etc/init.d/S99mihomo-autobypass \
-  https://github.com/vitunne/mihomo-autobypass/releases/latest/download/S99mihomo-autobypass
-
-chmod +x /opt/bin/mihomo-autobypass /opt/etc/init.d/S99mihomo-autobypass
-touch /opt/etc/mihomo/rule-sets/autobypass.list
+curl -fsSL https://raw.githubusercontent.com/vitunne/mihomo-autobypass/main/install.sh | sh
 ```
 
-> Adjust `storage.rule_file` or `mihomo.proxy_group` in `/opt/etc/mihomo-autobypass/config.yaml` if needed (`"auto"` works out of the box).
+Or with `wget`:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/vitunne/mihomo-autobypass/main/install.sh | sh
+```
+
+Optional overrides and uninstall:
+
+```sh
+# Pin a specific release or override detected architecture
+VERSION=v0.1.0 ARCH=mipsle curl -fsSL https://raw.githubusercontent.com/vitunne/mihomo-autobypass/main/install.sh | sh
+
+# Uninstall binary and init script (keeps config & state)
+curl -fsSL https://raw.githubusercontent.com/vitunne/mihomo-autobypass/main/install.sh | sh -s -- --uninstall
+```
+
+> Adjust `storage.rule_file` or `mihomo.proxy_group` in `/opt/etc/mihomo-autobypass/config.yaml` if needed (`"auto"` works out of the box). For manual installation, download the matching binary from [Releases](https://github.com/vitunne/mihomo-autobypass/releases).
 
 ### 2. Configure `/opt/etc/mihomo/config.yaml`
 
