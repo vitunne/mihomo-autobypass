@@ -76,16 +76,7 @@ func New(client MihomoProber, cfg config.ProberConfig, proxyGroup string) *Probe
 		Transport: transport,
 		Timeout:   timeout,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			target := strings.ToLower(req.URL.String())
-			for _, marker := range blockRedirectMarkers {
-				if strings.Contains(target, marker) {
-					return fmt.Errorf("isp block redirect detected: %s", req.URL.Host)
-				}
-			}
-			if len(via) >= 5 {
-				return errors.New("stopped after 5 redirects")
-			}
-			return nil
+			return http.ErrUseLastResponse
 		},
 	}
 
@@ -176,14 +167,25 @@ func (p *Prober) checkDirectHTTP(ctx context.Context, targetURL string) error {
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		loc := resp.Header.Get("Location")
+		lowerLoc := strings.ToLower(loc)
+		for _, marker := range blockRedirectMarkers {
+			if strings.Contains(lowerLoc, marker) {
+				return fmt.Errorf("isp block redirect detected: %s", loc)
+			}
+		}
+		return nil
+	}
+
 	if resp.StatusCode == http.StatusUnavailableForLegalReasons {
 		return fmt.Errorf("http 451 unavailable for legal reasons")
 	}
 
-	// Read up to 48KB to catch 16KB TSPU mid-stream DPI freezes.
-	// Short responses that end cleanly with EOF are considered valid.
-	_, err = io.CopyN(io.Discard, resp.Body, 48*1024)
-	if err != nil && !errors.Is(err, io.EOF) {
+	// Read up to 32KB to catch 16KB TSPU mid-stream DPI freezes.
+	// Short responses ending with EOF or transfers >= 24KB count as reachable.
+	n, err := io.CopyN(io.Discard, resp.Body, 32*1024)
+	if err != nil && !errors.Is(err, io.EOF) && n < 24*1024 {
 		return fmt.Errorf("direct body read failed: %w", err)
 	}
 	return nil

@@ -21,6 +21,13 @@ rule-providers:
 #    interval: 86400
 
 rules:
+  # Защита от попадания РФ/БР-доменов и российских IP в VPN (должно стоять ВЫШЕ autobypass)
+  - DOMAIN-SUFFIX,ru,DIRECT
+  - DOMAIN-SUFFIX,su,DIRECT
+  - DOMAIN-SUFFIX,xn--p1ai,DIRECT
+  - DOMAIN-SUFFIX,by,DIRECT
+  - GEOIP,RU,DIRECT,no-resolve
+
   # Правило автообхода должно стоять ВЫШЕ финального MATCH,DIRECT
   - RULE-SET,autobypass,PROXY
   - MATCH,DIRECT

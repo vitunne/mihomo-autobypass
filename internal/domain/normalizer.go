@@ -42,6 +42,19 @@ var sharedPlatformSuffixes = map[string]struct{}{
 	"amazonaws.com":         {},
 	"azurewebsites.net":     {},
 	"googleusercontent.com": {},
+	"b-cdn.net":             {},
+	"akamaized.net":         {},
+	"azureedge.net":         {},
+	"fastly.net":            {},
+	"edgekey.net":           {},
+	"edgesuite.net":         {},
+}
+
+var preserveFullHostSuffixes = []string{
+	"elb.amazonaws.com",
+	"s3.amazonaws.com",
+	"compute.amazonaws.com",
+	"execute-api.amazonaws.com",
 }
 
 // NormalizeHost parses a hostname, host:port, or URL into a canonical lowercase FQDN without trailing dot.
@@ -121,6 +134,12 @@ func RootDomain(host string) string {
 	labels := strings.Split(norm, ".")
 	if len(labels) <= 2 {
 		return norm
+	}
+
+	for _, suffix := range preserveFullHostSuffixes {
+		if norm == suffix || strings.HasSuffix(norm, "."+suffix) {
+			return norm
+		}
 	}
 
 	lastTwo := labels[len(labels)-2] + "." + labels[len(labels)-1]

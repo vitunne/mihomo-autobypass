@@ -39,6 +39,8 @@ func TestRootDomain(t *testing.T) {
 		{"myproject.github.io", "myproject.github.io"},
 		{"sub.myproject.pages.dev", "myproject.pages.dev"},
 		{"d12345.cloudfront.net", "d12345.cloudfront.net"},
+		{"media.b-cdn.net", "media.b-cdn.net"},
+		{"app-lb-123.us-east-1.elb.amazonaws.com", "app-lb-123.us-east-1.elb.amazonaws.com"},
 		{"example.com", "example.com"},
 	}
 

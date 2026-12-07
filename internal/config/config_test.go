@@ -27,8 +27,9 @@ func TestDefaultConfigRoundTripYAML(t *testing.T) {
 	if len(cfg.Detector.MonitoredPorts) != 8 {
 		t.Fatalf("expected 8 monitored ports, got %d", len(cfg.Detector.MonitoredPorts))
 	}
-	if len(cfg.Domain.IgnoredSuffixes) != 13 {
-		t.Fatalf("expected 13 ignored suffixes, got %d", len(cfg.Domain.IgnoredSuffixes))
+	wantIgnored := len(DefaultConfig().Domain.IgnoredSuffixes)
+	if len(cfg.Domain.IgnoredSuffixes) != wantIgnored {
+		t.Fatalf("expected %d ignored suffixes, got %d", wantIgnored, len(cfg.Domain.IgnoredSuffixes))
 	}
 }
 

@@ -101,6 +101,13 @@ rule-providers:
 
 rules:
   # ... ваши остальные правила ...
+  # Защита от утечки РФ/БР-доменов и российских IP через VPN
+  - DOMAIN-SUFFIX,ru,DIRECT
+  - DOMAIN-SUFFIX,su,DIRECT
+  - DOMAIN-SUFFIX,xn--p1ai,DIRECT
+  - DOMAIN-SUFFIX,by,DIRECT
+  - GEOIP,RU,DIRECT,no-resolve
+
   - RULE-SET,autobypass,PROXY
   - MATCH,DIRECT
 ```

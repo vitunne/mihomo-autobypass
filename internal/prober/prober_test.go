@@ -98,4 +98,30 @@ func TestProbeDeepHTTPDetects451AndRedirect(t *testing.T) {
 	if !resOK.DirectOK || resOK.ShouldBypass {
 		t.Fatalf("expected clean direct response to not trigger bypass: %#v", resOK)
 	}
+
+	// Normal 302 redirect (e.g. regional redirect) should count as DIRECT OK
+	srvRedirOK := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "https://www.msn.com/ru-ru", http.StatusFound)
+	}))
+	defer srvRedirOK.Close()
+
+	hpRedirOK := strings.TrimPrefix(srvRedirOK.URL, "http://")
+	hRedirOK, pRedirOK, _ := strings.Cut(hpRedirOK, ":")
+	resRedirOK := p.Probe(context.Background(), hRedirOK, pRedirOK)
+	if !resRedirOK.DirectOK || resRedirOK.ShouldBypass {
+		t.Fatalf("expected normal redirect to pass direct check: %#v", resRedirOK)
+	}
+
+	// ISP block-page redirect must fail direct and trigger bypass
+	srvBlockRedir := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "http://warning.rt.ru/?id=123", http.StatusFound)
+	}))
+	defer srvBlockRedir.Close()
+
+	hpBlock := strings.TrimPrefix(srvBlockRedir.URL, "http://")
+	hBlock, pBlock, _ := strings.Cut(hpBlock, ":")
+	resBlock := p.Probe(context.Background(), hBlock, pBlock)
+	if resBlock.DirectOK || !resBlock.ShouldBypass {
+		t.Fatalf("expected ISP block redirect to fail direct and trigger bypass: %#v", resBlock)
+	}
 }
