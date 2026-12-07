@@ -386,7 +386,7 @@ input:focus {
   .workspace-grid { grid-template-columns: 1fr; }
 }
 
-.table-wrap { overflow-x: auto; }
+.table-wrap { max-height: 480px; overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 th, td {
   text-align: left;
@@ -400,6 +400,12 @@ th {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-solid);
 }
 tbody tr:hover { background: var(--surface-hover); }
 tbody tr:last-child td { border-bottom: none; }
